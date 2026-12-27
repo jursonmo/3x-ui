@@ -277,6 +277,7 @@ func (a *APIController) initRouter(g *gin.RouterGroup, router http.Handler) {
 
 	// Subscription balancers — client-side balancers for the JSON sub output
 	NewSubBalancerController(api)
+	registerSubPolicyRoutes(api.Group("/setting/sub-policies"))
 
 	// REALITY watch — spare targets and automatic replacement per REALITY inbound
 	NewRealityWatchController(api.Group("/realityWatch"))

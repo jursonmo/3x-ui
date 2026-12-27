@@ -1037,7 +1037,7 @@ func (a *SUBController) serveJsonBody(c *gin.Context, alwaysReturnArray bool, co
 	subId := c.Param("subid")
 	scheme, host, hostWithPort, _ := a.subService.ResolveRequest(c)
 	observation := a.fetchCursors.observe(subId)
-	jsonSub, header, found, err := a.renderJsonBody(c.Request.Context(), subId, host, "", c.Query("wgDevice"), alwaysReturnArray, observation, false)
+	jsonSub, header, found, assigned, err := a.renderJsonBody(c.Request.Context(), subId, host, "", c.Query("wgDevice"), alwaysReturnArray, observation, false)
 	if err != nil {
 		writeSubError(c, err)
 		return true
@@ -1053,6 +1053,10 @@ func (a *SUBController) serveJsonBody(c *gin.Context, alwaysReturnArray bool, co
 		return subReq
 	}, subId, builtinProfileURL(c, scheme, hostWithPort))
 	a.ApplyCommonHeaders(c, header, a.updateInterval, metadata.Title, metadata.SupportURL, metadata.ProfileURL, metadata.Announce, a.subEnableRouting, a.subRoutingRules, a.subHideSettings)
+	if assigned {
+		c.Writer.Header().Del("Routing")
+		c.Writer.Header().Del("Routing-Enable")
+	}
 	if rawDownload {
 		c.Writer.Header().Set("Content-Disposition", `attachment; filename="subscription.json"`)
 	}
@@ -1062,15 +1066,19 @@ func (a *SUBController) serveJsonBody(c *gin.Context, alwaysReturnArray bool, co
 	return true
 }
 
-func (a *SUBController) renderJsonBody(ctx context.Context, subId, host, advertisedHost, wgDevice string, alwaysReturnArray bool, observation *subscriptionFetchObservation, strictDownload bool) (string, string, bool, error) {
-	jsonSub, header, err := a.subJsonService.getJSONForRequest(ctx, subId, host, advertisedHost, alwaysReturnArray, observation, strictDownload, wgDevice)
+func (a *SUBController) renderJsonBody(ctx context.Context, subId, host, advertisedHost, wgDevice string, alwaysReturnArray bool, observation *subscriptionFetchObservation, strictDownload bool) (string, string, bool, bool, error) {
+	scoped, err := a.subJsonService.forSubscription(ctx, subId)
 	if err != nil {
-		return "", "", false, err
+		return "", "", false, false, err
+	}
+	jsonSub, header, err := scoped.getJSONForRequest(ctx, subId, host, advertisedHost, alwaysReturnArray, observation, strictDownload, wgDevice)
+	if err != nil {
+		return "", "", false, false, err
 	}
 	if len(jsonSub) == 0 && header == "" {
-		return "", "", false, nil
+		return "", "", false, false, nil
 	}
-	return jsonSub, header, true, nil
+	return jsonSub, header, true, scoped != a.subJsonService, nil
 }
 
 func (a *SUBController) subClashs(c *gin.Context) {
@@ -1215,7 +1223,7 @@ func (a *SUBController) renderSubscriptionDownload(ctx context.Context, subID, f
 			body = a.encodeStandardBody(raw)
 		}
 	case "json":
-		body, _, found, err = a.renderJsonBody(ctx, subID, requestHost, advertisedHost, "", a.jsonAlwaysArray, nil, true)
+		body, _, found, _, err = a.renderJsonBody(ctx, subID, requestHost, advertisedHost, "", a.jsonAlwaysArray, nil, true)
 	case "clash":
 		body, _, found, err = a.renderClashBody(ctx, subID, requestHost, advertisedHost, "", false, nil, true)
 	}

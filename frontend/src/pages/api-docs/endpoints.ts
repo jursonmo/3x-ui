@@ -4098,6 +4098,36 @@ export const sections: readonly Section[] = [
   },
 
   {
+    id: 'account-subscription-policies',
+    title: 'Account subscription routing',
+    endpoints: [
+      {
+        method: 'GET',
+        path: '/panel/api/setting/sub-policies',
+        summary:
+          'List accounts, their JSON subscription base URL, assigned policies and routing previews.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/sub-policies/save',
+        summary:
+          'Save a JSON object with name and domains. Supply id to update an existing policy.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/sub-policies/bind',
+        summary:
+          'Bind a JSON subscription using subId and policyId. A policyId of zero restores global routing.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/sub-policies/remove',
+        summary: 'Delete an unused policy by id.',
+      },
+    ],
+  },
+
+  {
     id: 'sub-balancers',
     title: 'Subscription Balancers',
     description:

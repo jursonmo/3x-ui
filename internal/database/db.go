@@ -98,6 +98,8 @@ func allModels() []any {
 		&model.NodePendingDepletion{},
 		&model.OutboundSubscription{},
 		&model.SubBalancer{},
+		&model.SubPolicy{},
+		&model.SubPolicyBinding{},
 		&model.TuicTrafficReceipt{},
 		&model.XrayTrafficReceipt{},
 		&model.ClientTrafficWindow{},
