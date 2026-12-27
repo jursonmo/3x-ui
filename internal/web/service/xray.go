@@ -728,6 +728,23 @@ func (s *XrayService) buildXrayConfig(db *gorm.DB, requireComplete, redactOpenVP
 	if err != nil {
 		return nil, err
 	}
+	// Include disabled users so a subsequent hot re-enable keeps its rate cap.
+	var limits []struct {
+		Email                    string
+		UploadKbps, DownloadKbps int32
+	}
+	if err := db.Table("clients").Select("DISTINCT clients.email, clients.upload_kbps, clients.download_kbps").
+		Joins("JOIN client_inbounds ci ON ci.client_id = clients.id JOIN inbounds ON inbounds.id = ci.inbound_id").
+		Where("inbounds.node_id IS NULL AND (clients.upload_kbps > 0 OR clients.download_kbps > 0)").Scan(&limits).Error; err != nil {
+		return nil, err
+	}
+	xrayConfig.AccountBandwidth = nil
+	if len(limits) > 0 {
+		xrayConfig.AccountBandwidth = make(map[string]xray.AccountBandwidth, len(limits))
+		for _, l := range limits {
+			xrayConfig.AccountBandwidth[l.Email] = xray.AccountBandwidth{UploadKbps: l.UploadKbps, DownloadKbps: l.DownloadKbps}
+		}
+	}
 	// A traffic update can move a PostgreSQL row without changing its config.
 	slices.SortFunc(inbounds, func(a, b *model.Inbound) int { return cmp.Compare(a.Id, b.Id) })
 	excludedClients, excludedInbounds := 0, 0

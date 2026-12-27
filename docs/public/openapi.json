@@ -2583,6 +2583,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "downloadKbps": {
+            "type": "integer"
+          },
           "email": {
             "description": "Client email identifier",
             "type": "string"
@@ -2715,6 +2718,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "uploadKbps": {
+            "type": "integer"
+          },
           "wgDeviceLimit": {
             "type": "integer"
           },
@@ -2727,6 +2733,7 @@
         },
         "required": [
           "comment",
+          "downloadKbps",
           "email",
           "enable",
           "expiryTime",
@@ -2738,7 +2745,8 @@
           "security",
           "subId",
           "tgId",
-          "totalGB"
+          "totalGB",
+          "uploadKbps"
         ],
         "type": "object"
       },
@@ -2980,6 +2988,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "downloadKbps": {
+            "type": "integer"
+          },
           "email": {
             "type": "string"
           },
@@ -3071,6 +3082,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "uploadKbps": {
+            "type": "integer"
+          },
           "uuid": {
             "type": "string"
           },
@@ -3090,6 +3104,7 @@
           "auth",
           "comment",
           "createdAt",
+          "downloadKbps",
           "email",
           "enable",
           "expiryTime",
@@ -3117,6 +3132,7 @@
           "trafficReset",
           "trafficResetDay",
           "updatedAt",
+          "uploadKbps",
           "uuid",
           "wgDeviceLimit",
           "wireguardDevices"
@@ -3237,6 +3253,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "downloadKbps": {
+            "type": "integer"
+          },
           "email": {
             "example": "alice@example.com",
             "type": "string"
@@ -3315,10 +3334,14 @@
             "example": 1735100000000,
             "format": "int64",
             "type": "integer"
+          },
+          "uploadKbps": {
+            "type": "integer"
           }
         },
         "required": [
           "createdAt",
+          "downloadKbps",
           "email",
           "enable",
           "expiryTime",
@@ -3331,7 +3354,8 @@
           "resetWeekday",
           "subId",
           "totalGB",
-          "updatedAt"
+          "updatedAt",
+          "uploadKbps"
         ],
         "type": "object"
       },
@@ -13926,6 +13950,7 @@
                       {
                         "comment": "Primary device",
                         "createdAt": 1735000000000,
+                        "downloadKbps": 0,
                         "email": "alice@example.com",
                         "enable": true,
                         "expiryTime": 1735689600000,
@@ -13943,7 +13968,8 @@
                         "subId": "abcd1234",
                         "totalGB": 53687091200,
                         "traffic": null,
-                        "updatedAt": 1735100000000
+                        "updatedAt": 1735100000000,
+                        "uploadKbps": 0
                       }
                     ],
                     "page": 1,

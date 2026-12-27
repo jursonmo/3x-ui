@@ -70,6 +70,12 @@ func fillAbsentClientFields(rec *model.ClientRecord, updated *model.Client, limi
 	if !keys.has("security") {
 		updated.Security = stored.Security
 	}
+	if !keys.has("uploadKbps") {
+		updated.UploadKbps = stored.UploadKbps
+	}
+	if !keys.has("downloadKbps") {
+		updated.DownloadKbps = stored.DownloadKbps
+	}
 	if !keys.has("limitIp") {
 		updated.LimitIP = stored.LimitIP
 	}

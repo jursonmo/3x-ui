@@ -159,6 +159,8 @@ const EMPTY: Values = {
   resetMax: 0,
   trafficReset: 'never' as const,
   trafficResetDay: 1,
+  uploadKbps: 0,
+  downloadKbps: 0,
   limitIp: 0,
   limitHwid: 0,
   wgDeviceLimit: 5,
@@ -257,6 +259,8 @@ function clientPolicySeed(source: ClientRecord, attachedIds: number[]) {
     resetMax: Number(source.resetMax) || 0,
     trafficReset: (source.trafficReset as ClientFormValues['trafficReset']) || 'never',
     trafficResetDay: Number(source.trafficResetDay) || 1,
+    uploadKbps: source.uploadKbps || 0,
+    downloadKbps: source.downloadKbps || 0,
     limitIp: source.limitIp || 0,
     limitHwid: source.limitHwid || 0,
     wgDeviceLimit: source.wgDeviceLimit || 5,
@@ -539,6 +543,8 @@ export default function ClientFormModal({
     [inboundIds, mtprotoIds],
   );
 
+  const bandwidthUnsupported = showMtproto || showAmneziawg || !!reverseTag?.trim();
+
   function regenerateWireguardKeys() {
     const kp = Wireguard.generateKeypair();
     methods.setValue('wgPrivateKey', kp.privateKey);
@@ -787,6 +793,10 @@ export default function ClientFormModal({
       }
       methods.clearErrors('wgKeepAlive');
     }
+    if (bandwidthUnsupported && (values.uploadKbps || values.downloadKbps)) {
+      messageApi.error(t('pages.clients.bandwidthUnsupported'));
+      return;
+    }
     const schema = isEdit ? ClientFormSchema : ClientCreateFormSchema;
     const validated = schema.safeParse({
       email: values.email,
@@ -807,6 +817,8 @@ export default function ClientFormModal({
       resetMax: values.resetMax,
       trafficReset: values.trafficReset,
       trafficResetDay: values.trafficResetDay,
+      uploadKbps: values.uploadKbps,
+      downloadKbps: values.downloadKbps,
       limitIp: values.limitIp,
       limitHwid: values.limitHwid,
       tgId: values.tgId,
@@ -846,6 +858,8 @@ export default function ClientFormModal({
       resetMax: Number(values.resetMax) || 0,
       trafficReset: values.trafficReset || 'never',
       trafficResetDay: Number(values.trafficResetDay) || 1,
+      uploadKbps: Number(values.uploadKbps) || 0,
+      downloadKbps: Number(values.downloadKbps) || 0,
       limitIp: Number(values.limitIp) || 0,
       limitHwid: Number(values.limitHwid) || 0,
       tgId: Number(values.tgId) || 0,
@@ -1054,6 +1068,28 @@ export default function ClientFormModal({
                             <InputNumber min={0} step={1} style={{ width: '100%' }} />
                           </FormField>
                         </Col>
+                        {(['uploadKbps', 'downloadKbps'] as const).map((name) => (
+                          <Col xs={24} md={12} key={name}>
+                            <FormField
+                              name={name}
+                              label={t(`pages.clients.${name}`)}
+                              tooltip={t(
+                                bandwidthUnsupported
+                                  ? 'pages.clients.bandwidthUnsupported'
+                                  : 'pages.clients.bandwidthHint',
+                              )}
+                              transform={{ output: (v) => Number(v) || 0 }}
+                            >
+                              <InputNumber
+                                min={0}
+                                max={2147483647}
+                                disabled={bandwidthUnsupported && !methods.getValues(name)}
+                                precision={0}
+                                style={{ width: '100%' }}
+                              />
+                            </FormField>
+                          </Col>
+                        ))}
                         <Col xs={24} md={12}>
                           <Form.Item
                             htmlFor={`${uid}-limit-ip`}

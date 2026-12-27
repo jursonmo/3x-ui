@@ -614,6 +614,7 @@ export interface Client {
   clientHostRuleIds?: number[];
   comment: string;
   created_at?: number;
+  downloadKbps: number;
   email: string;
   enable: boolean;
   expiryTime: number;
@@ -640,6 +641,7 @@ export interface Client {
   trafficReset?: string;
   trafficResetDay?: number;
   updated_at?: number;
+  uploadKbps: number;
   wgDeviceLimit?: number;
   wireguardDevices?: WireguardDevice[];
 }
@@ -702,6 +704,7 @@ export interface ClientRecord {
   clientHostRuleIds?: number[];
   comment: string;
   createdAt: number;
+  downloadKbps: number;
   email: string;
   enable: boolean;
   expiryTime: number;
@@ -729,6 +732,7 @@ export interface ClientRecord {
   trafficReset: string;
   trafficResetDay: number;
   updatedAt: number;
+  uploadKbps: number;
   uuid: string;
   wgDeviceLimit: number;
   wireguardDevices: WireguardDevice[];
@@ -762,6 +766,7 @@ export interface ClientReverse {
 export interface ClientSlim {
   comment?: string;
   createdAt: number;
+  downloadKbps: number;
   email: string;
   enable: boolean;
   expiryTime: number;
@@ -777,6 +782,7 @@ export interface ClientSlim {
   totalGB: number;
   traffic?: ClientTraffic | null;
   updatedAt: number;
+  uploadKbps: number;
 }
 
 export interface ClientSubLinkIdentity {

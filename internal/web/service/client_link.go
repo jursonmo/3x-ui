@@ -82,6 +82,8 @@ func applyClientRecordMerge(row *model.ClientRecord, incoming *model.ClientRecor
 	if strings.TrimSpace(incoming.SubID) != "" {
 		row.SubID = incoming.SubID
 	}
+	row.UploadKbps = incoming.UploadKbps
+	row.DownloadKbps = incoming.DownloadKbps
 	row.LimitIP = incoming.LimitIP
 	row.TotalGB = incoming.TotalGB
 	row.ExpiryTime = incoming.ExpiryTime
@@ -1090,6 +1092,11 @@ var errTuicDuplicateUUID = errors.New("TUIC: duplicate client UUID within inboun
 // validateProtocolClients runs inside the write every path linking clients to an inbound
 // shares, so a client the protocol's core config would refuse never reaches it.
 func (s *ClientService) validateProtocolClients(tx *gorm.DB, protocol model.Protocol, inboundID int, changed []model.Client, detached []string, prune bool) error {
+	for _, c := range changed {
+		if err := validateClientBandwidth(protocol, c); err != nil {
+			return &inboundClientValidationError{inboundID, err}
+		}
+	}
 	switch protocol {
 	case model.TUIC:
 		return s.validateTuicIdentities(tx, inboundID, changed, detached, prune)

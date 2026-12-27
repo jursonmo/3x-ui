@@ -675,6 +675,7 @@ export const EXAMPLES: Record<string, unknown> = {
     ],
     "comment": "",
     "created_at": 0,
+    "downloadKbps": 0,
     "email": "",
     "enable": false,
     "expiryTime": 0,
@@ -701,6 +702,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "trafficReset": "never",
     "trafficResetDay": 1,
     "updated_at": 0,
+    "uploadKbps": 0,
     "wgDeviceLimit": 0,
     "wireguardDevices": [
       {
@@ -770,6 +772,7 @@ export const EXAMPLES: Record<string, unknown> = {
       {
         "comment": "Primary device",
         "createdAt": 1735000000000,
+        "downloadKbps": 0,
         "email": "alice@example.com",
         "enable": true,
         "expiryTime": 1735689600000,
@@ -787,7 +790,8 @@ export const EXAMPLES: Record<string, unknown> = {
         "subId": "abcd1234",
         "totalGB": 53687091200,
         "traffic": null,
-        "updatedAt": 1735100000000
+        "updatedAt": 1735100000000,
+        "uploadKbps": 0
       }
     ],
     "page": 1,
@@ -820,6 +824,7 @@ export const EXAMPLES: Record<string, unknown> = {
     ],
     "comment": "",
     "createdAt": 0,
+    "downloadKbps": 0,
     "email": "",
     "enable": false,
     "expiryTime": 0,
@@ -847,6 +852,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "trafficReset": "",
     "trafficResetDay": 0,
     "updatedAt": 0,
+    "uploadKbps": 0,
     "uuid": "",
     "wgDeviceLimit": 0,
     "wireguardDevices": [
@@ -888,6 +894,7 @@ export const EXAMPLES: Record<string, unknown> = {
   "ClientSlim": {
     "comment": "Primary device",
     "createdAt": 1735000000000,
+    "downloadKbps": 0,
     "email": "alice@example.com",
     "enable": true,
     "expiryTime": 1735689600000,
@@ -905,7 +912,8 @@ export const EXAMPLES: Record<string, unknown> = {
     "subId": "abcd1234",
     "totalGB": 53687091200,
     "traffic": null,
-    "updatedAt": 1735100000000
+    "updatedAt": 1735100000000,
+    "uploadKbps": 0
   },
   "ClientSubLinkIdentity": {
     "email": "alice@example.com",

@@ -109,6 +109,19 @@ func validateClientResetMax(resetMax int) error {
 	return nil
 }
 
+func validateClientBandwidth(protocol model.Protocol, client model.Client) error {
+	if client.UploadKbps < 0 || client.DownloadKbps < 0 {
+		return errors.New("bandwidth limits must be nonnegative")
+	}
+	if client.HasBandwidthLimit() && client.Reverse != nil && client.Reverse.Tag != "" {
+		return errors.New("account bandwidth limits are unsupported on VLESS reverse tunnels")
+	}
+	if client.HasBandwidthLimit() && (protocol == model.MTProto || protocol == model.AmneziaWG) {
+		return fmt.Errorf("account bandwidth limits are unsupported on %s inbounds", protocol)
+	}
+	return nil
+}
+
 func validateClientRenewal(client model.Client) error {
 	if err := validateClientResetDay(client.ResetDay); err != nil {
 		return err
@@ -269,6 +282,9 @@ func (s *ClientService) CreateWithContext(ctx context.Context, inboundSvc *Inbou
 			return false, err
 		}
 	}
+	if err := validateClientBandwidth("", client); err != nil {
+		return false, err
+	}
 	if err := validateClientRenewal(client); err != nil {
 		return false, err
 	}
@@ -298,7 +314,7 @@ func (s *ClientService) CreateWithContext(ctx context.Context, inboundSvc *Inbou
 
 	if allLocalNonTunnelInbounds(payload.InboundIds) {
 		if needRestart, handled, err := s.createBatchedNonTunnel(inboundSvc, client, payload.InboundIds, payload.LimitHwid, now, requestedCreatedAt, nil); handled {
-			return needRestart, err
+			return needRestart || client.HasBandwidthLimit(), err
 		}
 	}
 
@@ -385,7 +401,7 @@ func (s *ClientService) CreateWithContext(ctx context.Context, inboundSvc *Inbou
 		saveErr = s.setClientLimitHwidByEmail(client.Email, payload.LimitHwid)
 	}
 	remoteRestart, pushErr := s.pushClientCreates(ctx, pushes)
-	return needRestart || remoteRestart, errors.Join(saveErr, pushErr)
+	return client.HasBandwidthLimit() || needRestart || remoteRestart, errors.Join(saveErr, pushErr)
 }
 
 type createWritePlan struct {
@@ -1126,6 +1142,9 @@ func (s *ClientService) fillProtocolDefaultsWithIdx(c *model.Client, ib *model.I
 }
 
 func (s *ClientService) fillProtocolDefaultsAgainstExisting(c *model.Client, ib *model.Inbound, existing []model.Client, identityEmail ...string) error {
+	if err := validateClientBandwidth(ib.Protocol, *c); err != nil {
+		return err
+	}
 	if err := validateClientKeepAliveAgainstExisting(ib.Protocol, *c, existing, identityEmail...); err != nil {
 		return err
 	}
@@ -1386,6 +1405,9 @@ func (s *ClientService) update(inboundSvc *InboundService, id int, updated model
 			return false, err
 		}
 	}
+	if err := validateClientBandwidth("", updated); err != nil {
+		return false, err
+	}
 	if err := validateClientRenewal(updated); err != nil {
 		return false, err
 	}
@@ -1492,9 +1514,10 @@ func (s *ClientService) update(inboundSvc *InboundService, id int, updated model
 		return false, tcErr
 	}
 
+	rateChanged := existing.UploadKbps != updated.UploadKbps || existing.DownloadKbps != updated.DownloadKbps || ((existing.UploadKbps > 0 || existing.DownloadKbps > 0) && existing.Email != updated.Email)
 	if tunnelCount == 0 && len(inboundIds) > 0 && existing.Email != "" && updated.Email == existing.Email {
 		if nr, handled, bErr := s.updateBatchedNonTunnel(inboundSvc, id, existing, updated, limitHwid, keepInboundFlows, inboundFlows, inboundIds, attachedIds); handled {
-			return nr, bErr
+			return nr || rateChanged, bErr
 		}
 	}
 
@@ -1632,6 +1655,8 @@ func (s *ClientService) update(inboundSvc *InboundService, id int, updated model
 			"wg_keep_alive":        keepAliveLegacy,
 			"wg_keep_alive_range":  keepAliveRange,
 			"limit_ip":             merged.LimitIP,
+			"upload_kbps":          merged.UploadKbps,
+			"download_kbps":        merged.DownloadKbps,
 			"total_gb":             merged.TotalGB,
 			"expiry_time":          merged.ExpiryTime,
 			"tg_id":                merged.TgID,
@@ -1733,7 +1758,7 @@ func (s *ClientService) update(inboundSvc *InboundService, id int, updated model
 		UpdateColumn("updated_at", time.Now().UnixMilli()).Error; err != nil {
 		return needRestart, err
 	}
-	return needRestart, nil
+	return needRestart || rateChanged, nil
 }
 
 type updateWritePlan struct {
@@ -1964,11 +1989,13 @@ func (s *ClientService) updateBatchedNonTunnel(
 			}
 		}
 		recCols := map[string]any{
-			"reverse":    reverseStr,
-			"group_name": strings.TrimSpace(updated.Group),
-			"ad_tag":     updated.AdTag,
-			"enable":     updated.Enable,
-			"updated_at": nowMs,
+			"upload_kbps":   updated.UploadKbps,
+			"download_kbps": updated.DownloadKbps,
+			"reverse":       reverseStr,
+			"group_name":    strings.TrimSpace(updated.Group),
+			"ad_tag":        updated.AdTag,
+			"enable":        updated.Enable,
+			"updated_at":    nowMs,
 		}
 		if updated.ForwardedPorts != nil {
 			recCols["wg_forwarded_ports"] = updated.ForwardedPortsSpec()
@@ -2232,7 +2259,7 @@ func (s *ClientService) deleteClient(ctx context.Context, inboundSvc *InboundSer
 		withdrawClientTombstones(existing.Email)
 		return needRestart, err
 	}
-	return needRestart, nil
+	return needRestart || existing.UploadKbps > 0 || existing.DownloadKbps > 0, nil
 }
 
 // hasTunnelAttachment reports whether any of inboundIds is a currently
@@ -2382,7 +2409,7 @@ func (s *ClientService) attachRecord(inboundSvc *InboundService, existing *model
 	bindings.prepare(clientWire)
 
 	if nr, handled, bErr := s.attachBatchedNonTunnel(inboundSvc, *clientWire, targetIDs, bindings); handled {
-		return nr, bErr
+		return nr || clientWire.HasBandwidthLimit(), bErr
 	}
 
 	if !s.hasTunnelAttachment(inboundSvc, currentIds) {
@@ -2422,7 +2449,8 @@ func (s *ClientService) attachRecord(inboundSvc *InboundService, existing *model
 		}
 		adds = append(adds, &model.Inbound{Id: ibId, Settings: string(settingsPayload), NodeID: inbound.NodeID})
 	}
-	return s.fanoutInboundClientAdds(inboundSvc, adds, bindings)
+	restart, err := s.fanoutInboundClientAdds(inboundSvc, adds, bindings)
+	return restart || clientWire.HasBandwidthLimit(), err
 }
 
 func (s *ClientService) attachBatchedNonTunnel(inboundSvc *InboundService, client model.Client, targetIDs []int, bindings *clientAttachBindings) (bool, bool, error) {

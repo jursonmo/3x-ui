@@ -158,3 +158,42 @@ func TestUpdateByEmailJSONOmittedFlowKeepsEachInboundsFlow(t *testing.T) {
 		t.Fatalf("an explicit empty flow must clear Vision, got %q", got.Flow)
 	}
 }
+
+func TestAccountBandwidthCRUD(t *testing.T) {
+	setupSettingTestDB(t)
+	svc := &ClientService{}
+	ib := mkInbound(t, 52117, model.VLESS, `{"clients":[]}`)
+	seed := model.Client{Email: "limited", ID: "0d1b6f8e-3c2a-4f61-9a43-5b7f0c2e9d11", Enable: true, UploadKbps: 120, DownloadKbps: 400}
+	if restart, err := svc.CreateOne(&InboundService{}, ib.Id, seed); err != nil || !restart {
+		t.Fatalf("create: restart=%t err=%v", restart, err)
+	}
+	check := func(up, down int32) {
+		t.Helper()
+		cfg, err := (&XrayService{}).GetXrayConfig()
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, ok := cfg.AccountBandwidth[seed.Email]
+		if got.UploadKbps != up || got.DownloadKbps != down || ok != (up+down != 0) {
+			t.Fatalf("limit = %+v present=%t", got, ok)
+		}
+	}
+	check(120, 400)
+	updateByEmailJSON(t, svc, seed.Email, `{"comment":"unchanged limits"}`)
+	check(120, 400)
+	updateByEmailJSON(t, svc, seed.Email, `{"uploadKbps":0}`)
+	check(0, 400)
+	updateByEmailJSON(t, svc, seed.Email, `{"downloadKbps":0}`)
+	check(0, 0)
+}
+
+func TestAccountBandwidthUnsupportedInbound(t *testing.T) {
+	for _, protocol := range []model.Protocol{model.MTProto, model.AmneziaWG} {
+		if err := validateClientBandwidth(protocol, model.Client{DownloadKbps: 1}); err == nil {
+			t.Errorf("accepted limit for %s", protocol)
+		}
+		if err := validateClientBandwidth(protocol, model.Client{}); err != nil {
+			t.Error(err)
+		}
+	}
+}

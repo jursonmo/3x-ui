@@ -33,6 +33,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/panel"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/tgbot"
+	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 
 	"github.com/joho/godotenv"
 	"github.com/op/go-logging"
@@ -629,6 +630,15 @@ func loadServiceEnvFile() {
 // main is the entry point of the 3x-ui application.
 // It parses command-line arguments to run the web server, migrate database, or update settings.
 func main() {
+	if len(os.Args) >= 2 && os.Args[1] == "bandwidth-core" {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		if err := xray.RunBandwidthCore(ctx, os.Stdin, len(os.Args) == 3 && os.Args[2] == "-test"); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) < 2 || !strings.HasPrefix(os.Args[1], "pg-maint") {
 		loadServiceEnvFile()
 	}

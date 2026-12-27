@@ -661,6 +661,7 @@ export const ClientSchema = z.object({
   clientHostRuleIds: z.array(z.number().int()).optional(),
   comment: z.string(),
   created_at: z.number().int().optional(),
+  downloadKbps: z.number().int(),
   email: z.string(),
   enable: z.boolean(),
   expiryTime: z.number().int(),
@@ -687,6 +688,7 @@ export const ClientSchema = z.object({
   trafficReset: z.enum(['never', 'hourly', 'daily', 'weekly', 'monthly']).optional(),
   trafficResetDay: z.number().int().min(1).max(31).optional(),
   updated_at: z.number().int().optional(),
+  uploadKbps: z.number().int(),
   wgDeviceLimit: z.number().int().optional(),
   wireguardDevices: z.array(z.lazy(() => WireguardDeviceSchema)).optional(),
 });
@@ -757,6 +759,7 @@ export const ClientRecordSchema = z.object({
   clientHostRuleIds: z.array(z.number().int()).optional(),
   comment: z.string(),
   createdAt: z.number().int(),
+  downloadKbps: z.number().int(),
   email: z.string(),
   enable: z.boolean(),
   expiryTime: z.number().int(),
@@ -784,6 +787,7 @@ export const ClientRecordSchema = z.object({
   trafficReset: z.string(),
   trafficResetDay: z.number().int(),
   updatedAt: z.number().int(),
+  uploadKbps: z.number().int(),
   uuid: z.string(),
   wgDeviceLimit: z.number().int(),
   wireguardDevices: z.array(z.lazy(() => WireguardDeviceSchema)),
@@ -821,6 +825,7 @@ export type ClientReverse = z.infer<typeof ClientReverseSchema>;
 export const ClientSlimSchema = z.object({
   comment: z.string().optional(),
   createdAt: z.number().int(),
+  downloadKbps: z.number().int(),
   email: z.string(),
   enable: z.boolean(),
   expiryTime: z.number().int(),
@@ -836,6 +841,7 @@ export const ClientSlimSchema = z.object({
   totalGB: z.number().int(),
   traffic: z.lazy(() => ClientTrafficSchema).nullable().optional(),
   updatedAt: z.number().int(),
+  uploadKbps: z.number().int(),
 });
 export type ClientSlim = z.infer<typeof ClientSlimSchema>;
 

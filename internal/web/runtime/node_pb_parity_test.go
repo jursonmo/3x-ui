@@ -329,6 +329,8 @@ func TestNodePBClientFullAndPartialUpdateParity(t *testing.T) {
 		Reverse:         &model.ClientReverse{Tag: "rev-tag"},
 		AdTag:           "ad-1",
 		LimitIP:         3,
+		UploadKbps:      512,
+		DownloadKbps:    2048,
 		TotalGB:         1024 * 1024 * 1024,
 		ExpiryTime:      -86400000,
 		Enable:          false,
@@ -393,7 +395,7 @@ func TestNodePBClientFullAndPartialUpdateParity(t *testing.T) {
 func TestNodePBClientPartialMatchesJSONDecode(t *testing.T) {
 	for _, raw := range []string{
 		`{"enable":false,"totalGB":9223372036854775807,"reverse":null,"allowedIPs":[],"allowedIPsByInbound":{},"wireguardDevices":[],"clientHostRuleIds":[],"limitHwid":0}`,
-		`{"comment":"","expiryTime":9007199254740993,"limitIp":0}`,
+		`{"comment":"","expiryTime":9007199254740993,"limitIp":0,"uploadKbps":0}`,
 		`{"totalGB":9223372036854775808}`,
 	} {
 		var legacy struct {

@@ -298,6 +298,8 @@ message Client {
   optional int64 created_at = 35;
   optional int64 updated_at = 36;
   optional int32 limit_hwid = 37;
+  optional int32 upload_kbps = 38;
+  optional int32 download_kbps = 39;
 }
 
 message ClientPortableTraffic {

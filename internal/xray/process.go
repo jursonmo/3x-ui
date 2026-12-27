@@ -22,6 +22,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/config"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
+	"github.com/xtls/xray-core/core"
 )
 
 // GetBinaryName returns the Xray binary filename for the current OS and architecture.
@@ -1215,7 +1216,15 @@ func CheckConfigContext(ctx context.Context, binaryPath string, cfg *Config) err
 // PreflightConfig runs the installed core's config test without retaining
 // process diagnostics, which can include configuration or credential details.
 func PreflightConfig(cfg *Config) error {
-	return preflightConfig(GetBinaryPath(), cfg, xrayCheckTimeout)
+	binary := GetBinaryPath()
+	if cfg != nil && len(cfg.AccountBandwidth) > 0 {
+		var err error
+		binary, err = os.Executable()
+		if err != nil {
+			return &ConfigTestFailure{Category: ConfigTestExecutable, err: err}
+		}
+	}
+	return preflightConfig(binary, cfg, xrayCheckTimeout)
 }
 
 // preflightConfig bounds the shared engine and classifies its failure: the status page
@@ -1263,8 +1272,16 @@ func checkConfig(parent context.Context, binaryPath string, cfg *Config, diagnos
 		}
 		return fmt.Errorf("%w: %s", err, trimmed)
 	}
-	if cfg.OpenVPN != nil {
-		cmd := exec.CommandContext(ctx, binaryPath, "run", "-test", "-c", "stdin:")
+	// Explicit binary checks must exercise the staged executable, even when the
+	// running panel uses its bundled bandwidth core.
+	checkBandwidthCore := !diagnostics && len(cfg.AccountBandwidth) > 0
+	if checkBandwidthCore || cfg.OpenVPN != nil {
+		var cmd *exec.Cmd
+		if checkBandwidthCore {
+			cmd = exec.CommandContext(ctx, binaryPath, "bandwidth-core", "-test")
+		} else {
+			cmd = exec.CommandContext(ctx, binaryPath, "run", "-test", "-c", "stdin:")
+		}
 		cmd.Stdin = bytes.NewReader(data)
 		if !diagnostics {
 			if err := cmd.Run(); err != nil {
@@ -1274,7 +1291,10 @@ func checkConfig(parent context.Context, binaryPath string, cfg *Config, diagnos
 		}
 		out, err := cmd.CombinedOutput()
 		if err != nil {
-			return formatCheckErr(err, cfg.OpenVPN.SanitizeOutput(out))
+			if cfg.OpenVPN != nil {
+				out = cfg.OpenVPN.SanitizeOutput(out)
+			}
+			return formatCheckErr(err, out)
 		}
 		return nil
 	}
@@ -1401,7 +1421,12 @@ func ProbeVersion(ctx context.Context, binaryPath string) (string, ExecutableSna
 // refreshVersion updates the version string by running the Xray binary with -version.
 func (p *process) refreshVersion() {
 	version := "Unknown"
-	if probed, _, err := ProbeVersion(context.Background(), GetBinaryPath()); err == nil && probed != "" {
+	p.mu.RLock()
+	embedded := p.config != nil && len(p.config.AccountBandwidth) > 0
+	p.mu.RUnlock()
+	if embedded {
+		version = core.Version()
+	} else if probed, _, err := ProbeVersion(context.Background(), GetBinaryPath()); err == nil && probed != "" {
 		version = probed
 	}
 	p.mu.Lock()
@@ -1472,7 +1497,14 @@ func (p *process) StartFenced(fence func(launch func() error) error) (err error)
 			}
 		}
 		cmd := exec.CommandContext(context.Background(), GetBinaryPath(), "-c", argument)
-		if argument == "stdin:" {
+		if cfg != nil && len(cfg.AccountBandwidth) > 0 {
+			binary, err := os.Executable()
+			if err != nil {
+				return err
+			}
+			cmd = exec.CommandContext(context.Background(), binary, "bandwidth-core")
+			cmd.Stdin = bytes.NewReader(data)
+		} else if argument == "stdin:" {
 			cmd.Stdin = bytes.NewReader(data)
 		}
 		cmd.Stdout = p.logWriter

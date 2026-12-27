@@ -24,6 +24,8 @@ type ClientSlim struct {
 	Enable       bool                `json:"enable" example:"true"`
 	TotalGB      int64               `json:"totalGB" example:"53687091200"`
 	ExpiryTime   int64               `json:"expiryTime" example:"1735689600000"`
+	UploadKbps   int32               `json:"uploadKbps"`
+	DownloadKbps int32               `json:"downloadKbps"`
 	LimitIP      int                 `json:"limitIp" example:"0"`
 	LimitHwid    int                 `json:"limitHwid" example:"0"`
 	Reset        int                 `json:"reset" example:"0"`
@@ -641,6 +643,8 @@ func toClientSlim(c ClientWithAttachments) ClientSlim {
 		Enable:       c.Enable,
 		TotalGB:      c.TotalGB,
 		ExpiryTime:   c.ExpiryTime,
+		UploadKbps:   c.UploadKbps,
+		DownloadKbps: c.DownloadKbps,
 		LimitIP:      c.LimitIP,
 		LimitHwid:    c.LimitHwid,
 		Reset:        c.Reset,

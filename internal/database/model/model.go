@@ -1072,8 +1072,10 @@ type Client struct {
 	ForwardedPorts      *string          `json:"forwardedPorts,omitempty"` // AmneziaWG port-forwarding spec, e.g. "80,443,8000-8100"; "" withdraws the forwards, omit to keep them
 	Secret              string           `json:"secret,omitempty" example:"ee1234567890abcdef1234567890abcd7777772e636c6f7564666c6172652e636f6d"`
 	AdTag               string           `json:"adTag,omitempty" example:"0123456789abcdef0123456789abcdef"`
-	Email               string           `json:"email"`                            // Client email identifier
-	LimitIP             int              `json:"limitIp"`                          // IP limit for this client
+	Email               string           `json:"email"`   // Client email identifier
+	LimitIP             int              `json:"limitIp"` // IP limit for this client
+	UploadKbps          int32            `json:"uploadKbps"`
+	DownloadKbps        int32            `json:"downloadKbps"`
 	TotalGB             int64            `json:"totalGB" form:"totalGB"`           // Total traffic limit in GB
 	ExpiryTime          int64            `json:"expiryTime" form:"expiryTime"`     // Expiration timestamp
 	Enable              bool             `json:"enable" form:"enable"`             // Whether the client is enabled
@@ -1090,6 +1092,10 @@ type Client struct {
 	TrafficResetDay int    `json:"trafficResetDay,omitempty" form:"trafficResetDay" validate:"omitempty,gte=1,lte=31"`
 	CreatedAt       int64  `json:"created_at,omitempty"` // Creation timestamp
 	UpdatedAt       int64  `json:"updated_at,omitempty"` // Last update timestamp
+}
+
+func (c Client) HasBandwidthLimit() bool {
+	return c.UploadKbps > 0 || c.DownloadKbps > 0
 }
 
 type ClientRecord struct {
@@ -1118,6 +1124,8 @@ type ClientRecord struct {
 	AdTag             string            `json:"adTag" gorm:"column:ad_tag;default:''"`
 	LimitIP           int               `json:"limitIp" gorm:"column:limit_ip"`
 	LimitHwid         int               `json:"limitHwid" gorm:"column:limit_hwid;default:0"`
+	UploadKbps        int32             `json:"uploadKbps" gorm:"default:0"`
+	DownloadKbps      int32             `json:"downloadKbps" gorm:"default:0"`
 	TotalGB           int64             `json:"totalGB" gorm:"column:total_gb"`
 	ExpiryTime        int64             `json:"expiryTime" gorm:"column:expiry_time"`
 	Enable            bool              `json:"enable" gorm:"default:true"`
@@ -1443,6 +1451,8 @@ func (c *Client) ToRecord() *ClientRecord {
 		Security:          c.Security,
 		ClientHostRuleIds: CloneClientHostRuleIds(c.ClientHostRuleIds),
 		LimitIP:           c.LimitIP,
+		UploadKbps:        c.UploadKbps,
+		DownloadKbps:      c.DownloadKbps,
 		TotalGB:           c.TotalGB,
 		ExpiryTime:        c.ExpiryTime,
 		Enable:            c.Enable,
@@ -1505,6 +1515,8 @@ func (r *ClientRecord) ToClient() *Client {
 		Security:          r.Security,
 		ClientHostRuleIds: CloneClientHostRuleIds(r.ClientHostRuleIds),
 		LimitIP:           r.LimitIP,
+		UploadKbps:        r.UploadKbps,
+		DownloadKbps:      r.DownloadKbps,
 		TotalGB:           r.TotalGB,
 		ExpiryTime:        r.ExpiryTime,
 		Enable:            r.Enable,

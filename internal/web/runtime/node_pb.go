@@ -551,6 +551,8 @@ func ClientToProto(c model.Client) *nodepb.Client {
 	out := &nodepb.Client{
 		Security:     ptrStr(c.Security),
 		Email:        ptrStr(c.Email),
+		UploadKbps:   &c.UploadKbps,
+		DownloadKbps: &c.DownloadKbps,
 		LimitIp:      ptrInt32(c.LimitIP),
 		TotalGb:      ptrInt64(c.TotalGB),
 		ExpiryTime:   ptrInt64(c.ExpiryTime),
@@ -764,6 +766,12 @@ func ClientJSONToProto(raw json.RawMessage) (*nodepb.Client, error) {
 	if _, ok := hasJSONKey(keys, "email"); ok {
 		out.Email = ptrStr(c.Email)
 	}
+	if _, ok := hasJSONKey(keys, "uploadKbps"); ok {
+		out.UploadKbps = &c.UploadKbps
+	}
+	if _, ok := hasJSONKey(keys, "downloadKbps"); ok {
+		out.DownloadKbps = &c.DownloadKbps
+	}
 	if _, ok := hasJSONKey(keys, "limitIp"); ok {
 		out.LimitIp = ptrInt32(c.LimitIP)
 	}
@@ -936,6 +944,14 @@ func ClientFromProto(pb *nodepb.Client) (model.Client, int, []string) {
 	if pb.Email != nil {
 		c.Email = *pb.Email
 		present = append(present, "email")
+	}
+	if pb.UploadKbps != nil {
+		c.UploadKbps = *pb.UploadKbps
+		present = append(present, "uploadKbps")
+	}
+	if pb.DownloadKbps != nil {
+		c.DownloadKbps = *pb.DownloadKbps
+		present = append(present, "downloadKbps")
 	}
 	if pb.LimitIp != nil {
 		c.LimitIP = int(*pb.LimitIp)

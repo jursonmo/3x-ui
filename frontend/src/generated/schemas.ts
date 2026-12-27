@@ -2557,6 +2557,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "format": "int64",
         "type": "integer"
       },
+      "downloadKbps": {
+        "type": "integer"
+      },
       "email": {
         "description": "Client email identifier",
         "type": "string"
@@ -2689,6 +2692,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "format": "int64",
         "type": "integer"
       },
+      "uploadKbps": {
+        "type": "integer"
+      },
       "wgDeviceLimit": {
         "type": "integer"
       },
@@ -2701,6 +2707,7 @@ export const SCHEMAS: Record<string, unknown> = {
     },
     "required": [
       "comment",
+      "downloadKbps",
       "email",
       "enable",
       "expiryTime",
@@ -2712,7 +2719,8 @@ export const SCHEMAS: Record<string, unknown> = {
       "security",
       "subId",
       "tgId",
-      "totalGB"
+      "totalGB",
+      "uploadKbps"
     ],
     "type": "object"
   },
@@ -2954,6 +2962,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "format": "int64",
         "type": "integer"
       },
+      "downloadKbps": {
+        "type": "integer"
+      },
       "email": {
         "type": "string"
       },
@@ -3045,6 +3056,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "format": "int64",
         "type": "integer"
       },
+      "uploadKbps": {
+        "type": "integer"
+      },
       "uuid": {
         "type": "string"
       },
@@ -3064,6 +3078,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "auth",
       "comment",
       "createdAt",
+      "downloadKbps",
       "email",
       "enable",
       "expiryTime",
@@ -3091,6 +3106,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "trafficReset",
       "trafficResetDay",
       "updatedAt",
+      "uploadKbps",
       "uuid",
       "wgDeviceLimit",
       "wireguardDevices"
@@ -3211,6 +3227,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "format": "int64",
         "type": "integer"
       },
+      "downloadKbps": {
+        "type": "integer"
+      },
       "email": {
         "example": "alice@example.com",
         "type": "string"
@@ -3289,10 +3308,14 @@ export const SCHEMAS: Record<string, unknown> = {
         "example": 1735100000000,
         "format": "int64",
         "type": "integer"
+      },
+      "uploadKbps": {
+        "type": "integer"
       }
     },
     "required": [
       "createdAt",
+      "downloadKbps",
       "email",
       "enable",
       "expiryTime",
@@ -3305,7 +3328,8 @@ export const SCHEMAS: Record<string, unknown> = {
       "resetWeekday",
       "subId",
       "totalGB",
-      "updatedAt"
+      "updatedAt",
+      "uploadKbps"
     ],
     "type": "object"
   },
