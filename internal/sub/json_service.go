@@ -161,7 +161,27 @@ func (s *SubJsonService) bakedTemplate() map[string]any {
 
 // GetJson generates a JSON subscription configuration for the given subscription ID and host.
 func (s *SubJsonService) GetJson(subId string, host string, alwaysReturnArray bool, wireguardDevice ...string) (string, string, error) {
-	return s.getJSON(subId, host, alwaysReturnArray, nil, wireguardDevice...)
+	scoped, err := s.forSubscription(context.Background(), subId)
+	if err != nil {
+		return "", "", err
+	}
+	return scoped.getJSON(subId, host, alwaysReturnArray, nil, wireguardDevice...)
+}
+
+// forSubscription creates a request-local template. Balancer generation uses
+// the same template and translates the proxy target into its balancer tag.
+func (s *SubJsonService) forSubscription(ctx context.Context, subID string) (*SubJsonService, error) {
+	var policies []model.SubPolicy
+	err := s.SubService.db().WithContext(ctx).Model(&model.SubPolicy{}).Joins("JOIN sub_policy_bindings b ON b.policy_id = sub_policies.id").Where("b.sub_id = ?", subID).Limit(1).Find(&policies).Error
+	if err != nil {
+		return nil, err
+	}
+	if len(policies) == 0 {
+		return s, nil
+	}
+	template := maps.Clone(s.bakedTemplate())
+	template["routing"] = policies[0].Routing()
+	return &SubJsonService{configJson: template, defaultOutbounds: s.defaultOutbounds, mux: s.mux, finalMask: s.finalMask, observatory: s.observatory, SubService: s.SubService}, nil
 }
 
 func (s *SubJsonService) getJSON(subId, host string, alwaysReturnArray bool, observation *subscriptionFetchObservation, wireguardDevice ...string) (string, string, error) {

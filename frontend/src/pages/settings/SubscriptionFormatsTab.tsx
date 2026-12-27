@@ -19,6 +19,7 @@ import { catTabLabel } from './catTabLabel';
 import { sanitizePath, normalizePath } from './uriPath';
 import { remoteSourceBadge } from './subscriptionShared';
 import { ROUTING_DOMAIN_STRATEGIES } from '@/pages/xray/basics/constants';
+import AccountRoutingTab from './AccountRoutingTab';
 import SubJsonFinalMaskForm from './SubJsonFinalMaskForm';
 import './SubscriptionFormatsTab.css';
 
@@ -157,6 +158,7 @@ export default function SubscriptionFormatsTab({
     <Tabs
       defaultActiveKey="1"
       items={[
+        { key: 'accounts', label: '账户订阅策略', children: <AccountRoutingTab /> },
         {
           key: '1',
           label: catTabLabel(

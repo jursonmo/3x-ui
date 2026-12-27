@@ -8668,6 +8668,10 @@
       "description": "Xray configuration template, outbound management, Warp/Nord/PIA integration, and config testing. All endpoints under /panel/api/xray."
     },
     {
+      "name": "Account subscription routing",
+      "description": ""
+    },
+    {
       "name": "Subscription Balancers",
       "description": "Client-side balancers for the JSON subscription: each enabled balancer is emitted as one extra config document whose members are the proxy outbounds of the selected inbounds (routing.balancers + burstObservatory). Managed in Settings → Sub Balancers."
     },
@@ -24115,6 +24119,126 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/sub-policies": {
+      "get": {
+        "tags": [
+          "Account subscription routing"
+        ],
+        "summary": "List accounts, their JSON subscription base URL, assigned policies and routing previews.",
+        "operationId": "get_panel_api_setting_sub_policies",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/sub-policies/save": {
+      "post": {
+        "tags": [
+          "Account subscription routing"
+        ],
+        "summary": "Save a JSON object with name and domains. Supply id to update an existing policy.",
+        "operationId": "post_panel_api_setting_sub_policies_save",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/sub-policies/bind": {
+      "post": {
+        "tags": [
+          "Account subscription routing"
+        ],
+        "summary": "Bind a JSON subscription using subId and policyId. A policyId of zero restores global routing.",
+        "operationId": "post_panel_api_setting_sub_policies_bind",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/sub-policies/remove": {
+      "post": {
+        "tags": [
+          "Account subscription routing"
+        ],
+        "summary": "Delete an unused policy by id.",
+        "operationId": "post_panel_api_setting_sub_policies_remove",
         "responses": {
           "200": {
             "description": "Successful response",
