@@ -112,6 +112,7 @@
     "saveQr": "保存二维码"
   },
   "menu": {
+    "deviceTakeovers": "设备剔除记录",
     "theme": "主题",
     "dashboard": "系统状态",
     "inbounds": "入站",
@@ -985,6 +986,9 @@
       "totalGBDesc": "该客户端的流量配额。0 = 不限制。",
       "expiryTime": "过期时间",
       "addClients": "添加客户端",
+      "singleDeviceHint": "仅支持本机 VLESS 正向入站。客户端需提供 HWID 并刷新订阅。新设备开始使用时会断开旧设备。",
+      "closedStreams": "已关闭连接",
+      "singleDeviceOnline": "单设备在线",
       "limitIp": "IP 限制",
       "limitIpDesc": "最大同时连接 IP 数。0 = 不限制。",
       "limitHwid": "HWID 限制",

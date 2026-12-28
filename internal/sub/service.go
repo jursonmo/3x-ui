@@ -511,6 +511,8 @@ func listenIsInternalOnly(listen string) bool {
 
 // matchingClients selects normalized subId members (email-deduped, #5134).
 // WG/AWG copy this inbound's settings tunnel identity first so shared wg_* columns cannot leak (#6641).
+type deviceHwidKey struct{}
+
 func (s *SubService) matchingClients(inbound *model.Inbound, subId string) []model.Client {
 	var observe func(model.Client, service.SubscriptionFetchIdentity)
 	if s.fetchObservation != nil {
@@ -542,6 +544,18 @@ func (s *SubService) matchingClients(inbound *model.Inbound, subId string) []mod
 			continue
 		}
 		seen[key] = struct{}{}
+		if client.SingleDeviceOnline {
+			if s.ctx == nil || inbound.Protocol != model.VLESS || inbound.NodeID != nil {
+				continue
+			}
+			hwid, _ := s.ctx.Value(deviceHwidKey{}).(string)
+			credential, err := service.SubscriptionDeviceCredential(s.ctx, subId, client.Email, hwid)
+			if err != nil {
+				logger.Warning("single-device credential unavailable")
+				continue
+			}
+			client.ID = credential
+		}
 		out = append(out, client)
 	}
 	if len(out) > 0 && (inbound.Protocol == model.WireGuard || inbound.Protocol == model.AmneziaWG) {

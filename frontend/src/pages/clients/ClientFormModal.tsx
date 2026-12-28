@@ -161,6 +161,7 @@ const EMPTY: Values = {
   trafficResetDay: 1,
   uploadKbps: 0,
   downloadKbps: 0,
+  singleDeviceOnline: false,
   limitIp: 0,
   limitHwid: 0,
   wgDeviceLimit: 5,
@@ -261,6 +262,7 @@ function clientPolicySeed(source: ClientRecord, attachedIds: number[]) {
     trafficResetDay: Number(source.trafficResetDay) || 1,
     uploadKbps: source.uploadKbps || 0,
     downloadKbps: source.downloadKbps || 0,
+    singleDeviceOnline: source.singleDeviceOnline ?? false,
     limitIp: source.limitIp || 0,
     limitHwid: source.limitHwid || 0,
     wgDeviceLimit: source.wgDeviceLimit || 5,
@@ -317,6 +319,7 @@ export default function ClientFormModal({
   const limitHwid = useWatch({ control: methods.control, name: 'limitHwid' });
   const auth = useWatch({ control: methods.control, name: 'auth' });
   const wgPrivateKey = useWatch({ control: methods.control, name: 'wgPrivateKey' });
+  const singleDeviceOnline = useWatch({ control: methods.control, name: 'singleDeviceOnline' });
   const limitIp = useWatch({ control: methods.control, name: 'limitIp' });
 
   const [submitting, setSubmitting] = useState(false);
@@ -343,7 +346,14 @@ export default function ClientFormModal({
   const hwidDateLabel = (ts: number) =>
     !ts || ts <= 0 ? '-' : IntlUtil.formatDate(ts, datepicker);
   const fail2ban = useFail2banStatusQuery();
-  const limitIpDisabled = !fail2ban.usable;
+  const deviceSupported =
+    !reverseTag &&
+    !!inboundIds?.length &&
+    inboundIds.every((id) => {
+      const inbound = inbounds.find((option) => option.id === id);
+      return inbound?.protocol === 'vless' && inbound.nodeId == null;
+    });
+  const limitIpDisabled = !!singleDeviceOnline || !fail2ban.usable;
   const limitIpNotice = getLimitIpNotice(fail2ban, t);
 
   // Declared ahead of the seeding effect below (which needs them to resolve
@@ -819,6 +829,7 @@ export default function ClientFormModal({
       trafficResetDay: values.trafficResetDay,
       uploadKbps: values.uploadKbps,
       downloadKbps: values.downloadKbps,
+      singleDeviceOnline: values.singleDeviceOnline,
       limitIp: values.limitIp,
       limitHwid: values.limitHwid,
       tgId: values.tgId,
@@ -860,6 +871,7 @@ export default function ClientFormModal({
       trafficResetDay: Number(values.trafficResetDay) || 1,
       uploadKbps: Number(values.uploadKbps) || 0,
       downloadKbps: Number(values.downloadKbps) || 0,
+      singleDeviceOnline: values.singleDeviceOnline,
       limitIp: Number(values.limitIp) || 0,
       limitHwid: Number(values.limitHwid) || 0,
       tgId: Number(values.tgId) || 0,
@@ -1133,6 +1145,23 @@ export default function ClientFormModal({
                         </Col>
                         <Col xs={24} md={12}>
                           <Form.Item
+                            tooltip={t('pages.clients.singleDeviceHint')}
+                            label={t('pages.clients.singleDeviceOnline')}
+                            htmlFor={`${uid}-single-device`}
+                          >
+                            <Switch
+                              id={`${uid}-single-device`}
+                              checked={singleDeviceOnline}
+                              disabled={!singleDeviceOnline && !deviceSupported}
+                              onChange={(v) => {
+                                methods.setValue('singleDeviceOnline', v);
+                                if (v) methods.setValue('limitHwid', 0);
+                              }}
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={12}>
+                          <Form.Item
                             htmlFor={`${uid}-limit-hwid`}
                             label={t('pages.clients.limitHwid')}
                             tooltip={t('pages.clients.limitHwidDesc')}
@@ -1142,6 +1171,7 @@ export default function ClientFormModal({
                                 id={`${uid}-limit-hwid`}
                                 aria-describedby={`${uid}-limit-hwid-hint`}
                                 value={limitHwid}
+                                disabled={singleDeviceOnline}
                                 min={0}
                                 style={{ flex: 1 }}
                                 onChange={(v) => methods.setValue('limitHwid', Number(v) || 0)}

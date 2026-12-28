@@ -696,6 +696,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "reverse": null,
     "secret": "ee1234567890abcdef1234567890abcd7777772e636c6f7564666c6172652e636f6d",
     "security": "",
+    "singleDeviceOnline": false,
     "subId": "",
     "tgId": 0,
     "totalGB": 0,
@@ -787,6 +788,7 @@ export const EXAMPLES: Record<string, unknown> = {
         "resetDay": 0,
         "resetMax": 0,
         "resetWeekday": 0,
+        "singleDeviceOnline": false,
         "subId": "abcd1234",
         "totalGB": 53687091200,
         "traffic": null,
@@ -846,6 +848,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "reverse": null,
     "secret": "",
     "security": "",
+    "singleDeviceOnline": false,
     "subId": "",
     "tgId": 0,
     "totalGB": 0,
@@ -909,6 +912,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "resetDay": 0,
     "resetMax": 0,
     "resetWeekday": 0,
+    "singleDeviceOnline": false,
     "subId": "abcd1234",
     "totalGB": 53687091200,
     "traffic": null,
@@ -1035,6 +1039,16 @@ export const EXAMPLES: Record<string, unknown> = {
     "errors": 0,
     "nodePending": false,
     "skipped": 0
+  },
+  "DeviceTakeover": {
+    "closed": 0,
+    "createdAt": 0,
+    "email": "",
+    "id": 0,
+    "newDevice": "",
+    "newIp": "",
+    "oldDevice": "",
+    "oldIp": ""
   },
   "ExternalLinkInput": {
     "enable": true,

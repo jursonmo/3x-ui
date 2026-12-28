@@ -112,6 +112,7 @@
     "saveQr": "Simpan QR"
   },
   "menu": {
+    "deviceTakeovers": "Device takeover history",
     "theme": "Tema",
     "dashboard": "Ikhtisar",
     "inbounds": "Inbound",
@@ -981,6 +982,9 @@
       "totalGBDesc": "Kuota data untuk klien ini. 0 = tidak terbatas.",
       "expiryTime": "Kedaluwarsa",
       "addClients": "Tambah klien",
+      "singleDeviceHint": "Requires local forward VLESS inbounds and a subscription client that sends HWID. Refresh the subscription to receive a device credential. Using a new device disconnects the previous one.",
+      "closedStreams": "Closed streams",
+      "singleDeviceOnline": "Single device online",
       "limitIp": "Batas IP",
       "limitIpDesc": "Jumlah maksimum IP bersamaan. 0 = tidak terbatas.",
       "limitHwid": "Batas HWID",

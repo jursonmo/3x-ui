@@ -112,6 +112,7 @@
     "saveQr": "Salvar QR"
   },
   "menu": {
+    "deviceTakeovers": "Device takeover history",
     "theme": "Tema",
     "dashboard": "Visão Geral",
     "inbounds": "Entradas",
@@ -981,6 +982,9 @@
       "totalGBDesc": "Cota de dados para este cliente. 0 = ilimitado.",
       "expiryTime": "Expiração",
       "addClients": "Adicionar clientes",
+      "singleDeviceHint": "Requires local forward VLESS inbounds and a subscription client that sends HWID. Refresh the subscription to receive a device credential. Using a new device disconnects the previous one.",
+      "closedStreams": "Closed streams",
+      "singleDeviceOnline": "Single device online",
       "limitIp": "Limite de IP",
       "limitIpDesc": "Máximo de IPs simultâneos. 0 = ilimitado.",
       "limitHwid": "Limite de HWID",

@@ -922,6 +922,8 @@ func (a *SUBController) enforceHwid(c *gin.Context, format hwidResponseFormat) b
 		a.writeHwidRejection(c, result, format)
 		return false
 	}
+	c.Writer.Header().Add("Vary", "X-HWID")
+	c.Request = c.Request.WithContext(context.WithValue(c.Request.Context(), deviceHwidKey{}, strings.TrimSpace(c.GetHeader("X-HWID"))))
 	applyHwidHeaders(c, result)
 	return true
 }

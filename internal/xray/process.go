@@ -1217,7 +1217,7 @@ func CheckConfigContext(ctx context.Context, binaryPath string, cfg *Config) err
 // process diagnostics, which can include configuration or credential details.
 func PreflightConfig(cfg *Config) error {
 	binary := GetBinaryPath()
-	if cfg != nil && len(cfg.AccountBandwidth) > 0 {
+	if cfg != nil && (len(cfg.AccountBandwidth) > 0 || len(cfg.DeviceAccounts) > 0) {
 		var err error
 		binary, err = os.Executable()
 		if err != nil {
@@ -1274,7 +1274,7 @@ func checkConfig(parent context.Context, binaryPath string, cfg *Config, diagnos
 	}
 	// Explicit binary checks must exercise the staged executable, even when the
 	// running panel uses its bundled bandwidth core.
-	checkBandwidthCore := !diagnostics && len(cfg.AccountBandwidth) > 0
+	checkBandwidthCore := !diagnostics && (len(cfg.AccountBandwidth) > 0 || len(cfg.DeviceAccounts) > 0)
 	if checkBandwidthCore || cfg.OpenVPN != nil {
 		var cmd *exec.Cmd
 		if checkBandwidthCore {
@@ -1422,7 +1422,7 @@ func ProbeVersion(ctx context.Context, binaryPath string) (string, ExecutableSna
 func (p *process) refreshVersion() {
 	version := "Unknown"
 	p.mu.RLock()
-	embedded := p.config != nil && len(p.config.AccountBandwidth) > 0
+	embedded := p.config != nil && (len(p.config.AccountBandwidth) > 0 || len(p.config.DeviceAccounts) > 0)
 	p.mu.RUnlock()
 	if embedded {
 		version = core.Version()
@@ -1497,7 +1497,7 @@ func (p *process) StartFenced(fence func(launch func() error) error) (err error)
 			}
 		}
 		cmd := exec.CommandContext(context.Background(), GetBinaryPath(), "-c", argument)
-		if cfg != nil && len(cfg.AccountBandwidth) > 0 {
+		if cfg != nil && (len(cfg.AccountBandwidth) > 0 || len(cfg.DeviceAccounts) > 0) {
 			binary, err := os.Executable()
 			if err != nil {
 				return err

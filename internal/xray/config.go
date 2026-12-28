@@ -11,6 +11,7 @@ import (
 // Config represents the complete Xray configuration structure.
 // It contains all sections of an Xray config file including inbounds, outbounds, routing, etc.
 type Config struct {
+	DeviceAccounts   map[string]bool             `json:"deviceAccounts,omitempty"`
 	AccountBandwidth map[string]AccountBandwidth `json:"accountBandwidth,omitempty"`
 	LogConfig        json_util.RawMessage        `json:"log"`
 	RouterConfig     json_util.RawMessage        `json:"routing"`
@@ -46,7 +47,7 @@ func (c *Config) Redacted() *Config {
 
 // Equals compares two Config instances for deep equality.
 func (c *Config) Equals(other *Config) bool {
-	if !maps.Equal(c.AccountBandwidth, other.AccountBandwidth) {
+	if !maps.Equal(c.DeviceAccounts, other.DeviceAccounts) || !maps.Equal(c.AccountBandwidth, other.AccountBandwidth) {
 		return false
 	}
 	if len(c.InboundConfigs) != len(other.InboundConfigs) {

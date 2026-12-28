@@ -71,7 +71,7 @@ func (d *HotDiff) DropsUsers() bool {
 // DropsServedClients reports whether newCfg stops authorizing a client oldCfg
 // served, even when the rest of the change has no hot-apply path.
 func DropsServedClients(oldCfg, newCfg *Config) bool {
-	if oldCfg == nil || newCfg == nil || !maps.Equal(oldCfg.AccountBandwidth, newCfg.AccountBandwidth) {
+	if oldCfg == nil || newCfg == nil || !maps.Equal(oldCfg.DeviceAccounts, newCfg.DeviceAccounts) || !maps.Equal(oldCfg.AccountBandwidth, newCfg.AccountBandwidth) {
 		return false
 	}
 	if newByTag, tagged := inboundsByTag(newCfg.InboundConfigs); tagged {

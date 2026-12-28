@@ -110,6 +110,9 @@ func validateClientResetMax(resetMax int) error {
 }
 
 func validateClientBandwidth(protocol model.Protocol, client model.Client) error {
+	if client.SingleDeviceOnline && (client.Reverse != nil || (protocol != "" && protocol != model.VLESS)) {
+		return errors.New("single device online requires a forward VLESS inbound")
+	}
 	if client.UploadKbps < 0 || client.DownloadKbps < 0 {
 		return errors.New("bandwidth limits must be nonnegative")
 	}
@@ -274,6 +277,12 @@ func (s *ClientService) CreateWithContext(ctx context.Context, inboundSvc *Inbou
 	// A repeated id adds nothing but another copy of the client held through the fan-out.
 	payload.InboundIds = uniqueInts(payload.InboundIds)
 	client := payload.Client
+	if client.SingleDeviceOnline {
+		if err := validateDeviceInbounds(database.GetDB().WithContext(ctx), payload.InboundIds); err != nil {
+			return false, err
+		}
+		payload.LimitHwid = 0
+	}
 	if strings.TrimSpace(client.Email) == "" {
 		return false, common.NewError("client email is required")
 	}
@@ -314,7 +323,7 @@ func (s *ClientService) CreateWithContext(ctx context.Context, inboundSvc *Inbou
 
 	if allLocalNonTunnelInbounds(payload.InboundIds) {
 		if needRestart, handled, err := s.createBatchedNonTunnel(inboundSvc, client, payload.InboundIds, payload.LimitHwid, now, requestedCreatedAt, nil); handled {
-			return needRestart || client.HasBandwidthLimit(), err
+			return needRestart || client.SingleDeviceOnline || client.HasBandwidthLimit(), err
 		}
 	}
 
@@ -401,7 +410,7 @@ func (s *ClientService) CreateWithContext(ctx context.Context, inboundSvc *Inbou
 		saveErr = s.setClientLimitHwidByEmail(client.Email, payload.LimitHwid)
 	}
 	remoteRestart, pushErr := s.pushClientCreates(ctx, pushes)
-	return client.HasBandwidthLimit() || needRestart || remoteRestart, errors.Join(saveErr, pushErr)
+	return client.SingleDeviceOnline || client.HasBandwidthLimit() || needRestart || remoteRestart, errors.Join(saveErr, pushErr)
 }
 
 type createWritePlan struct {
@@ -1142,6 +1151,9 @@ func (s *ClientService) fillProtocolDefaultsWithIdx(c *model.Client, ib *model.I
 }
 
 func (s *ClientService) fillProtocolDefaultsAgainstExisting(c *model.Client, ib *model.Inbound, existing []model.Client, identityEmail ...string) error {
+	if c.SingleDeviceOnline && ib.NodeID != nil {
+		return errors.New("single device online requires a local inbound")
+	}
 	if err := validateClientBandwidth(ib.Protocol, *c); err != nil {
 		return err
 	}
@@ -1367,6 +1379,12 @@ func (s *ClientService) update(inboundSvc *InboundService, id int, updated model
 	// The rename rewrites the one shared client record, so every node holding
 	// this client goes stale — not just the ones an inboundIds filter applies.
 	attachedIds := append([]int(nil), inboundIds...)
+	if updated.SingleDeviceOnline {
+		if err := validateDeviceInbounds(database.GetDB(), attachedIds); err != nil {
+			return false, err
+		}
+		limitHwid = 0
+	}
 	if len(inboundFilter) > 0 {
 		allow := make(map[int]struct{}, len(inboundFilter))
 		for _, fid := range inboundFilter {
@@ -1514,10 +1532,10 @@ func (s *ClientService) update(inboundSvc *InboundService, id int, updated model
 		return false, tcErr
 	}
 
-	rateChanged := existing.UploadKbps != updated.UploadKbps || existing.DownloadKbps != updated.DownloadKbps || ((existing.UploadKbps > 0 || existing.DownloadKbps > 0) && existing.Email != updated.Email)
+	runtimePolicyChanged := existing.SingleDeviceOnline != updated.SingleDeviceOnline || existing.UploadKbps != updated.UploadKbps || existing.DownloadKbps != updated.DownloadKbps || ((existing.SingleDeviceOnline || existing.UploadKbps > 0 || existing.DownloadKbps > 0) && existing.Email != updated.Email)
 	if tunnelCount == 0 && len(inboundIds) > 0 && existing.Email != "" && updated.Email == existing.Email {
 		if nr, handled, bErr := s.updateBatchedNonTunnel(inboundSvc, id, existing, updated, limitHwid, keepInboundFlows, inboundFlows, inboundIds, attachedIds); handled {
-			return nr || rateChanged, bErr
+			return nr || runtimePolicyChanged, bErr
 		}
 	}
 
@@ -1654,6 +1672,7 @@ func (s *ClientService) update(inboundSvc *InboundService, id int, updated model
 			"wg_pre_shared_key":    merged.PreSharedKey,
 			"wg_keep_alive":        keepAliveLegacy,
 			"wg_keep_alive_range":  keepAliveRange,
+			"single_device_online": merged.SingleDeviceOnline,
 			"limit_ip":             merged.LimitIP,
 			"upload_kbps":          merged.UploadKbps,
 			"download_kbps":        merged.DownloadKbps,
@@ -1758,7 +1777,7 @@ func (s *ClientService) update(inboundSvc *InboundService, id int, updated model
 		UpdateColumn("updated_at", time.Now().UnixMilli()).Error; err != nil {
 		return needRestart, err
 	}
-	return needRestart || rateChanged, nil
+	return needRestart || runtimePolicyChanged, nil
 }
 
 type updateWritePlan struct {
@@ -1989,13 +2008,14 @@ func (s *ClientService) updateBatchedNonTunnel(
 			}
 		}
 		recCols := map[string]any{
-			"upload_kbps":   updated.UploadKbps,
-			"download_kbps": updated.DownloadKbps,
-			"reverse":       reverseStr,
-			"group_name":    strings.TrimSpace(updated.Group),
-			"ad_tag":        updated.AdTag,
-			"enable":        updated.Enable,
-			"updated_at":    nowMs,
+			"single_device_online": updated.SingleDeviceOnline,
+			"upload_kbps":          updated.UploadKbps,
+			"download_kbps":        updated.DownloadKbps,
+			"reverse":              reverseStr,
+			"group_name":           strings.TrimSpace(updated.Group),
+			"ad_tag":               updated.AdTag,
+			"enable":               updated.Enable,
+			"updated_at":           nowMs,
 		}
 		if updated.ForwardedPorts != nil {
 			recCols["wg_forwarded_ports"] = updated.ForwardedPortsSpec()
@@ -2259,7 +2279,7 @@ func (s *ClientService) deleteClient(ctx context.Context, inboundSvc *InboundSer
 		withdrawClientTombstones(existing.Email)
 		return needRestart, err
 	}
-	return needRestart || existing.UploadKbps > 0 || existing.DownloadKbps > 0, nil
+	return needRestart || existing.SingleDeviceOnline || existing.UploadKbps > 0 || existing.DownloadKbps > 0, nil
 }
 
 // hasTunnelAttachment reports whether any of inboundIds is a currently
@@ -2379,6 +2399,11 @@ func (s *ClientService) Attach(inboundSvc *InboundService, id int, inboundIds []
 
 func (s *ClientService) attachRecord(inboundSvc *InboundService, existing *model.ClientRecord, inboundIds []int, generation uint64) (bool, error) {
 	inboundIds = uniqueInts(inboundIds)
+	if existing.SingleDeviceOnline {
+		if err := validateDeviceInbounds(database.GetDB(), inboundIds); err != nil {
+			return false, err
+		}
+	}
 	currentIds, err := s.GetInboundIdsForRecord(existing.Id)
 	if err != nil {
 		return false, err
@@ -2409,7 +2434,7 @@ func (s *ClientService) attachRecord(inboundSvc *InboundService, existing *model
 	bindings.prepare(clientWire)
 
 	if nr, handled, bErr := s.attachBatchedNonTunnel(inboundSvc, *clientWire, targetIDs, bindings); handled {
-		return nr || clientWire.HasBandwidthLimit(), bErr
+		return nr || clientWire.SingleDeviceOnline || clientWire.HasBandwidthLimit(), bErr
 	}
 
 	if !s.hasTunnelAttachment(inboundSvc, currentIds) {
@@ -2450,7 +2475,7 @@ func (s *ClientService) attachRecord(inboundSvc *InboundService, existing *model
 		adds = append(adds, &model.Inbound{Id: ibId, Settings: string(settingsPayload), NodeID: inbound.NodeID})
 	}
 	restart, err := s.fanoutInboundClientAdds(inboundSvc, adds, bindings)
-	return restart || clientWire.HasBandwidthLimit(), err
+	return restart || clientWire.SingleDeviceOnline || clientWire.HasBandwidthLimit(), err
 }
 
 func (s *ClientService) attachBatchedNonTunnel(inboundSvc *InboundService, client model.Client, targetIDs []int, bindings *clientAttachBindings) (bool, bool, error) {

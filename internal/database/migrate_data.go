@@ -50,6 +50,8 @@ func migrationModels() []any {
 		&model.ClientRecord{},
 		&model.ClientInbound{},
 		&model.ClientHwid{},
+		&model.DeviceCredential{},
+		&model.DeviceTakeover{},
 		&model.ClientExternalLink{},
 		&model.ClientGroup{},
 		&model.HostGroupClientGroup{},

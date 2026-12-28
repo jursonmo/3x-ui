@@ -103,7 +103,7 @@ func effectiveHwidLimitForSubID(tx *gorm.DB, subID string) (int, error) {
 	var limit int
 	err := tx.Model(&model.ClientRecord{}).
 		Where("sub_id = ?", subID).
-		Select("COALESCE(MAX(limit_hwid), 0)").
+		Select("COALESCE(MAX(CASE WHEN single_device_online THEN 0 ELSE limit_hwid END), 0)").
 		Scan(&limit).Error
 	return limit, err
 }

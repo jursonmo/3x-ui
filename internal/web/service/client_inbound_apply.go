@@ -818,7 +818,7 @@ func (s *ClientService) addInboundClientWithCreated(inboundSvc *InboundService, 
 		return false, err
 	}
 
-	needRestart := slices.ContainsFunc(addedClients, model.Client.HasBandwidthLimit)
+	needRestart := slices.ContainsFunc(addedClients, func(c model.Client) bool { return c.SingleDeviceOnline || c.HasBandwidthLimit() })
 	nextOrphanOffset := mutation.lock.orphanOffset
 	prunedOrphans := false
 
@@ -1291,7 +1291,7 @@ func (s *ClientService) updateInboundClient(inboundSvc *InboundService, data *mo
 		detachEmails = []string{oldEmail}
 	}
 
-	needRestart := clientIndex >= 0 && (oldClients[clientIndex].UploadKbps != clients[0].UploadKbps || oldClients[clientIndex].DownloadKbps != clients[0].DownloadKbps || (clients[0].HasBandwidthLimit() && oldEmail != clients[0].Email))
+	needRestart := clientIndex >= 0 && (oldClients[clientIndex].SingleDeviceOnline != clients[0].SingleDeviceOnline || oldClients[clientIndex].UploadKbps != clients[0].UploadKbps || oldClients[clientIndex].DownloadKbps != clients[0].DownloadKbps || ((clients[0].SingleDeviceOnline || clients[0].HasBandwidthLimit()) && oldEmail != clients[0].Email))
 
 	// Resolve the push plan before the DB write so a node-state lookup failure
 	// still aborts the whole update without committing anything (it used to roll

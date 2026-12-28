@@ -112,6 +112,7 @@
     "saveQr": "QR を保存"
   },
   "menu": {
+    "deviceTakeovers": "Device takeover history",
     "theme": "テーマ",
     "dashboard": "ダッシュボード",
     "inbounds": "インバウンド",
@@ -981,6 +982,9 @@
       "totalGBDesc": "このクライアントのデータ割当量。0 = 無制限。",
       "expiryTime": "有効期限",
       "addClients": "クライアントを追加",
+      "singleDeviceHint": "Requires local forward VLESS inbounds and a subscription client that sends HWID. Refresh the subscription to receive a device credential. Using a new device disconnects the previous one.",
+      "closedStreams": "Closed streams",
+      "singleDeviceOnline": "Single device online",
       "limitIp": "IP 制限",
       "limitIpDesc": "同時接続 IP の最大数。0 = 無制限。",
       "limitHwid": "HWID 制限",

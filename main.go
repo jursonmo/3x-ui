@@ -23,6 +23,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/config"
 	"github.com/mhsanaei/3x-ui/v3/internal/crypto/nodetoken"
 	"github.com/mhsanaei/3x-ui/v3/internal/database"
+	"github.com/mhsanaei/3x-ui/v3/internal/deviceseat"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
 	"github.com/mhsanaei/3x-ui/v3/internal/pgmaintenance"
 	"github.com/mhsanaei/3x-ui/v3/internal/sub"
@@ -633,7 +634,9 @@ func main() {
 	if len(os.Args) >= 2 && os.Args[1] == "bandwidth-core" {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
-		if err := xray.RunBandwidthCore(ctx, os.Stdin, len(os.Args) == 3 && os.Args[2] == "-test"); err != nil {
+		if err := xray.RunManagedCore(ctx, os.Stdin, len(os.Args) == 3 && os.Args[2] == "-test", func() (deviceseat.Store, error) {
+			return service.DeviceSeatStore{}, database.OpenInitializedDB(config.GetDBPath())
+		}); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}

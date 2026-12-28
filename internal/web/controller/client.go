@@ -56,6 +56,7 @@ func NewClientController(g *gin.RouterGroup) *ClientController {
 }
 
 func (a *ClientController) initRouter(g *gin.RouterGroup) {
+	g.GET("/deviceTakeovers", a.deviceTakeovers)
 	g.GET("/list", a.list)
 	g.GET("/list/paged", a.listPaged)
 	g.GET("/userSuggestions", a.userSuggestions)
@@ -1269,4 +1270,9 @@ func (a *ClientController) bulkResetTraffic(c *gin.Context) {
 		a.xrayService.SetToNeedRestart()
 	}
 	notifyClientsChanged()
+}
+
+func (a *ClientController) deviceTakeovers(c *gin.Context) {
+	rows, err := a.clientService.DeviceTakeovers(c.Request.Context())
+	jsonObj(c, rows, err)
 }

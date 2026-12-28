@@ -682,6 +682,7 @@ export const ClientSchema = z.object({
   reverse: z.lazy(() => ClientReverseSchema).nullable().optional(),
   secret: z.string().optional(),
   security: z.string(),
+  singleDeviceOnline: z.boolean().optional(),
   subId: z.string(),
   tgId: z.number().int(),
   totalGB: z.number().int(),
@@ -781,6 +782,7 @@ export const ClientRecordSchema = z.object({
   reverse: z.unknown(),
   secret: z.string(),
   security: z.string(),
+  singleDeviceOnline: z.boolean(),
   subId: z.string(),
   tgId: z.number().int(),
   totalGB: z.number().int(),
@@ -837,6 +839,7 @@ export const ClientSlimSchema = z.object({
   resetDay: z.number().int(),
   resetMax: z.number().int(),
   resetWeekday: z.number().int(),
+  singleDeviceOnline: z.boolean(),
   subId: z.string(),
   totalGB: z.number().int(),
   traffic: z.lazy(() => ClientTrafficSchema).nullable().optional(),
@@ -947,6 +950,18 @@ export const DetachSelectionResultSchema = z.object({
   skipped: z.number().int(),
 });
 export type DetachSelectionResult = z.infer<typeof DetachSelectionResultSchema>;
+
+export const DeviceTakeoverSchema = z.object({
+  closed: z.number().int(),
+  createdAt: z.number().int(),
+  email: z.string(),
+  id: z.number().int(),
+  newDevice: z.string(),
+  newIp: z.string(),
+  oldDevice: z.string(),
+  oldIp: z.string(),
+});
+export type DeviceTakeover = z.infer<typeof DeviceTakeoverSchema>;
 
 export const ExternalLinkInputSchema = z.object({
   enable: z.boolean().nullable().optional(),

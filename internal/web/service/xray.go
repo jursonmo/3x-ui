@@ -738,6 +738,17 @@ func (s *XrayService) buildXrayConfig(db *gorm.DB, requireComplete, redactOpenVP
 		Where("inbounds.node_id IS NULL AND (clients.upload_kbps > 0 OR clients.download_kbps > 0)").Scan(&limits).Error; err != nil {
 		return nil, err
 	}
+	xrayConfig.DeviceAccounts = nil
+	var protected []string
+	if err := db.Table("clients").Distinct("clients.email").Joins("JOIN client_inbounds ci ON ci.client_id = clients.id JOIN inbounds ON inbounds.id = ci.inbound_id").Where("clients.single_device_online = ? AND inbounds.node_id IS NULL", true).Pluck("clients.email", &protected).Error; err != nil {
+		return nil, err
+	}
+	if len(protected) > 0 {
+		xrayConfig.DeviceAccounts = make(map[string]bool, len(protected))
+		for _, email := range protected {
+			xrayConfig.DeviceAccounts[email] = true
+		}
+	}
 	xrayConfig.AccountBandwidth = nil
 	if len(limits) > 0 {
 		xrayConfig.AccountBandwidth = make(map[string]xray.AccountBandwidth, len(limits))

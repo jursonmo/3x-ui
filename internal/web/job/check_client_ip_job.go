@@ -211,7 +211,7 @@ func (j *CheckClientIpJob) loadClientLimits(emails []string) map[string]int {
 		}
 		if err := db.Model(&model.ClientRecord{}).
 			Select("email, limit_ip").
-			Where("email IN ?", batch).
+			Where("email IN ? AND single_device_online = ?", batch, false).
 			Scan(&rows).Error; err != nil {
 			j.checkError(err)
 			continue

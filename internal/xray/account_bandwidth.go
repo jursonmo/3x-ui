@@ -7,6 +7,10 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/xtls/xray-core/common/protocol"
+
+	"github.com/mhsanaei/3x-ui/v3/internal/deviceseat"
+
 	"github.com/xtls/xray-core/app/routing"
 	"github.com/xtls/xray-core/common"
 	"github.com/xtls/xray-core/common/buf"
@@ -143,12 +147,17 @@ func (w *pacedWriter) Close() error { w.cancel(); return common.Close(w.Writer) 
 // used by the panel API. Install the dispatcher before constructing any inbound,
 // including handlers added later through Xray's management API.
 func RunBandwidthCore(ctx context.Context, input io.Reader, checkOnly bool) error {
+	return RunManagedCore(ctx, input, checkOnly, nil)
+}
+
+func RunManagedCore(ctx context.Context, input io.Reader, checkOnly bool, openStore func() (deviceseat.Store, error)) error {
 	data, err := io.ReadAll(input)
 	if err != nil {
 		return err
 	}
 	var settings struct {
-		Limits map[string]AccountBandwidth `json:"accountBandwidth"`
+		DeviceAccounts map[string]bool             `json:"deviceAccounts"`
+		Limits         map[string]AccountBandwidth `json:"accountBandwidth"`
 	}
 	if err = json.Unmarshal(data, &settings); err != nil {
 		return err
@@ -173,6 +182,11 @@ func RunBandwidthCore(ctx context.Context, input io.Reader, checkOnly bool) erro
 		buckets[email] = accountBuckets{bandwidthBucket(r.UploadKbps), bandwidthBucket(r.DownloadKbps)}
 	}
 	instance.Dispatcher = bandwidthDispatcher{instance.Dispatcher, buckets}
+	var devices *deviceDispatcher
+	if len(settings.DeviceAccounts) > 0 {
+		devices = &deviceDispatcher{Dispatcher: instance.Dispatcher, instance: instance, accounts: settings.DeviceAccounts, bindings: make(map[*protocol.MemoryUser]deviceBinding)}
+		instance.Dispatcher = devices
+	}
 	for _, in := range inbounds {
 		if err := core.AddInboundHandler(instance, in); err != nil {
 			return err
@@ -181,8 +195,23 @@ func RunBandwidthCore(ctx context.Context, input io.Reader, checkOnly bool) erro
 	if checkOnly {
 		return nil
 	}
+	if devices != nil {
+		if openStore == nil {
+			return fmt.Errorf("single-device credential store required")
+		}
+		devices.store, err = openStore()
+		if err != nil {
+			return err
+		}
+		if err = devices.refresh(ctx); err != nil {
+			return err
+		}
+	}
 	if err := instance.Start(); err != nil {
 		return err
+	}
+	if devices != nil {
+		devices.monitor(ctx)
 	}
 	<-ctx.Done()
 	return nil

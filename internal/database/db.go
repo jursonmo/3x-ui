@@ -82,6 +82,8 @@ func allModels() []any {
 		&model.ClientRecord{},
 		&model.ClientInbound{},
 		&model.ClientHwid{},
+		&model.DeviceTakeover{},
+		&model.DeviceCredential{},
 		&model.ClientExternalLink{},
 		&model.ClientGroup{},
 		&model.HostGroupClientGroup{},

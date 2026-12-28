@@ -112,6 +112,7 @@
     "saveQr": "QR'ı kaydet"
   },
   "menu": {
+    "deviceTakeovers": "Device takeover history",
     "theme": "Tema",
     "dashboard": "Genel Bakış",
     "inbounds": "Gelen Bağlantılar",
@@ -981,6 +982,9 @@
       "totalGBDesc": "Bu kullanıcı için veri kotası. 0 = sınırsız.",
       "expiryTime": "Son Kullanma",
       "addClients": "Kullanıcı Ekle",
+      "singleDeviceHint": "Requires local forward VLESS inbounds and a subscription client that sends HWID. Refresh the subscription to receive a device credential. Using a new device disconnects the previous one.",
+      "closedStreams": "Closed streams",
+      "singleDeviceOnline": "Single device online",
       "limitIp": "IP Limiti",
       "limitIpDesc": "Eş zamanlı en fazla IP sayısı. 0 = sınırsız.",
       "limitHwid": "HWID Limiti",

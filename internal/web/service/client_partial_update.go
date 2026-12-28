@@ -76,6 +76,9 @@ func fillAbsentClientFields(rec *model.ClientRecord, updated *model.Client, limi
 	if !keys.has("downloadKbps") {
 		updated.DownloadKbps = stored.DownloadKbps
 	}
+	if !keys.has("singleDeviceOnline") {
+		updated.SingleDeviceOnline = stored.SingleDeviceOnline
+	}
 	if !keys.has("limitIp") {
 		updated.LimitIP = stored.LimitIP
 	}

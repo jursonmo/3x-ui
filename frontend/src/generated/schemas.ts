@@ -2657,6 +2657,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "description": "Security method (e.g., \"auto\", \"aes-128-gcm\")",
         "type": "string"
       },
+      "singleDeviceOnline": {
+        "type": "boolean"
+      },
       "subId": {
         "description": "Subscription identifier",
         "type": "string"
@@ -3035,6 +3038,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "security": {
         "type": "string"
       },
+      "singleDeviceOnline": {
+        "type": "boolean"
+      },
       "subId": {
         "type": "string"
       },
@@ -3100,6 +3106,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "reverse",
       "secret",
       "security",
+      "singleDeviceOnline",
       "subId",
       "tgId",
       "totalGB",
@@ -3281,6 +3288,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "example": 0,
         "type": "integer"
       },
+      "singleDeviceOnline": {
+        "type": "boolean"
+      },
       "subId": {
         "example": "abcd1234",
         "type": "string"
@@ -3326,6 +3336,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "resetDay",
       "resetMax",
       "resetWeekday",
+      "singleDeviceOnline",
       "subId",
       "totalGB",
       "updatedAt",
@@ -3754,6 +3765,47 @@ export const SCHEMAS: Record<string, unknown> = {
       "detached",
       "errors",
       "skipped"
+    ],
+    "type": "object"
+  },
+  "DeviceTakeover": {
+    "properties": {
+      "closed": {
+        "type": "integer"
+      },
+      "createdAt": {
+        "format": "int64",
+        "type": "integer"
+      },
+      "email": {
+        "type": "string"
+      },
+      "id": {
+        "format": "int64",
+        "type": "integer"
+      },
+      "newDevice": {
+        "type": "string"
+      },
+      "newIp": {
+        "type": "string"
+      },
+      "oldDevice": {
+        "type": "string"
+      },
+      "oldIp": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "closed",
+      "createdAt",
+      "email",
+      "id",
+      "newDevice",
+      "newIp",
+      "oldDevice",
+      "oldIp"
     ],
     "type": "object"
   },

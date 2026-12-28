@@ -112,6 +112,7 @@
     "saveQr": "Сохранить QR"
   },
   "menu": {
+    "deviceTakeovers": "Device takeover history",
     "theme": "Тема",
     "dashboard": "Дашборд",
     "inbounds": "Входящие",
@@ -981,6 +982,9 @@
       "totalGBDesc": "Квота трафика для этого клиента. 0 = без ограничений.",
       "expiryTime": "Срок действия",
       "addClients": "Добавить клиентов",
+      "singleDeviceHint": "Requires local forward VLESS inbounds and a subscription client that sends HWID. Refresh the subscription to receive a device credential. Using a new device disconnects the previous one.",
+      "closedStreams": "Closed streams",
+      "singleDeviceOnline": "Single device online",
       "limitIp": "Лимит IP",
       "limitIpDesc": "Максимум одновременных IP-адресов. 0 = без ограничений.",
       "limitHwid": "Лимит HWID",

@@ -635,6 +635,7 @@ export interface Client {
   reverse?: ClientReverse | null;
   secret?: string;
   security: string;
+  singleDeviceOnline?: boolean;
   subId: string;
   tgId: number;
   totalGB: number;
@@ -726,6 +727,7 @@ export interface ClientRecord {
   reverse: unknown;
   secret: string;
   security: string;
+  singleDeviceOnline: boolean;
   subId: string;
   tgId: number;
   totalGB: number;
@@ -778,6 +780,7 @@ export interface ClientSlim {
   resetDay: number;
   resetMax: number;
   resetWeekday: number;
+  singleDeviceOnline: boolean;
   subId: string;
   totalGB: number;
   traffic?: ClientTraffic | null;
@@ -876,6 +879,17 @@ export interface DetachSelectionResult {
   errors: number;
   nodePending?: boolean;
   skipped: number;
+}
+
+export interface DeviceTakeover {
+  closed: number;
+  createdAt: number;
+  email: string;
+  id: number;
+  newDevice: string;
+  newIp: string;
+  oldDevice: string;
+  oldIp: string;
 }
 
 export interface ExternalLinkInput {

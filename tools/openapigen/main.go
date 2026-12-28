@@ -46,6 +46,7 @@ func run(root, outDir string) error {
 				"SubBalancerObservatory",
 				"ClientTrafficWindow",
 				"ClientChangeLog",
+				"DeviceTakeover",
 			),
 			AliasAllow: setOf("Protocol"),
 			Overrides: map[string][]walkOverride{
